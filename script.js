@@ -1,21 +1,34 @@
-document.getElementById("bookingForm").addEventListener("submit", function(event) {
-event.preventDefault();
+const form = document.getElementById("bookingForm");
 
-```
-const name = document.getElementById("name").value.trim();
-const phone = document.getElementById("phone").value.trim();
-const service = document.getElementById("service").value;
-const message = document.getElementById("message");
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-if (!name || !phone || !service) {
-    message.textContent = "Please fill in all fields.";
-    return;
-}
+    const name = document.getElementById("name").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const service = document.getElementById("service").value;
+    const message = document.getElementById("message");
 
-message.textContent = "Thank you, " + name + "! Your " + service +
-    " booking request has been submitted successfully.";
+    try {
+        const response = await fetch("/api/bookings", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name,
+                phone,
+                service
+            })
+        });
 
-document.getElementById("bookingForm").reset();
-```
+        const result = await response.json();
 
+        message.textContent = result.message;
+
+        if (response.ok) {
+            form.reset();
+        }
+    } catch (error) {
+        message.textContent = "Booking failed. Please try again.";
+    }
 });

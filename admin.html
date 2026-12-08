@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickServe Admin Panel</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        header {
+            background: #101b35;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #101b35;
+            color: white;
+        }
+
+        button {
+            background: #0879c9;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>QuickServe Admin Panel</h1>
+    <p>Manage Customer Bookings</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Dashboard</h2>
+        <h3>Total Bookings: <span id="total">0</span></h3>
+    </div>
+
+    <div class="card">
+        <h2>All Customer Bookings</h2>
+
+        <button onclick="loadBookings()">Refresh Bookings</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Service</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="bookingList">
+                <tr>
+                    <td colspan="4">Loading bookings...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+async function loadBookings() {
+    const list = document.getElementById("bookingList");
+
+    try {
+        const response = await fetch("/api/bookings");
+        if (!response.ok) throw new Error("Failed");
+
+        const bookings = await response.json();
+
+        document.getElementById("total").textContent = bookings.length;
+
+        list.innerHTML = "";
+
+        if (bookings.length === 0) {
+            list.innerHTML = '<tr><td colspan="4">No bookings yet</td></tr>';
+            return;
+        }
+
+        bookings.forEach(booking => {
+            const row = document.createElement("tr");
+
+            [booking.name, booking.phone, booking.service, booking.date]
+    .forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+    });
+
+const statusCell = document.createElement("td");
+
+const select = document.createElement("select");
+
+["Pending", "Confirmed", "Completed"].forEach(status => {
+    const option = document.createElement("option");
+    option.value = status;
+    option.textContent = status;
+    select.appendChild(option);
+});
+
+select.value = booking.status || "Pending";
+
+select.addEventListener("change", async () => {
+    await fetch(`/api/bookings/${booking.id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ status: select.value })
+    });
+});
+
+statusCell.appendChild(select);
+row.appendChild(statusCell);
+                
+
+            list.appendChild(row);
+        });
+
+    } catch (error) {
+        list.innerHTML =
+            '<tr><td colspan="4">Could not load bookings</td></tr>';
+    }
+}
+
+loadBookings();
+</script>
+
+</body>
+</html>

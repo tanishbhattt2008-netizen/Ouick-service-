@@ -107,5 +107,19 @@
 </footer>
 ```
     <script src="script.js"></script>
+    <script>
+document.getElementById("bookingForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const service = document.getElementById("service").value;
+
+    document.getElementById("message").textContent =
+        "Thank you " + name + "! Your " + service +
+        " booking request has been submitted successfully.";
+
+    this.reset();
+});
+</script>
 </body>
 </html>
